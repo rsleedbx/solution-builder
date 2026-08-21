@@ -1,0 +1,14 @@
+{
+    "short_description": "Lakebase Postgres as the QBC source: native-password role, UC POSTGRESQL connection, scheduled ingest of intpk/strpk/dtix (SCD1 / SCD2 / append-only). No CDC gateway.",
+    "capabilities": {
+        "buildable": [
+            "lakebase",
+            "lakeflow-connect",
+            "synthetic-data-gen"
+        ],
+        "talking_track": [
+            "unity-catalog"
+        ]
+    },
+    "created_resources": {}
+}

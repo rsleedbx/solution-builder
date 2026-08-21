@@ -1,0 +1,137 @@
+# Databricks Asset Bundle — Lakebase as Lakeflow Connect QBC source
+#
+# Foreign-connection query-based ingestion. Credentials live in the UC
+# POSTGRESQL connection named by lakebase_uc_connection — never in this file.
+# That connection is SHARED (host + native-password role). Each run passes a
+# unique lakebase_source_catalog (Postgres database) and destination_schema
+# paired by nine_char_id. QBC is scheduled/triggered (job below).
+# Do not enable continuous mode.
+
+bundle:
+  name: lakebase-as-qbc-source
+
+workspace:
+  root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${var.whoami}_${var.nine_char_id}
+
+variables:
+  whoami:
+    description: Sanitized operator slug used in source catalog and dest schema names.
+  nine_char_id:
+    description: 8-hex run id (epoch seconds). Same id on source catalog and dest schema.
+  solution_name:
+    description: Display prefix for pipeline and job names.
+    default: lakebase-as-qbc-source
+  lakebase_uc_connection:
+    description: Shared Unity Catalog POSTGRESQL connection (username/password role; never OAuth). Not unique per run.
+  lakebase_source_catalog:
+    description: Per-run PostgreSQL database name (QBC source_catalog), e.g. qbc_<whoami>_<nine_char_id>.
+  lakebase_source_schema:
+    description: Source schema in that Postgres database.
+    default: public
+  table_suffix:
+    description: Leave empty when the source catalog is unique per run.
+    default: ""
+  destination_catalog:
+    description: Shared Unity Catalog destination catalog.
+  destination_schema:
+    description: Per-run UC schema, <whoami>_<nine_char_id>.
+  qbc_schedule:
+    description: Quartz cron for the trigger job (schedule lives on the job, not continuous mode).
+    default: "0 0/15 * * * ?"
+  ingest_scope:
+    description: schema (default SCD_TYPE_1 + per-table overrides) or table (explicit config).
+    default: table
+  source_tables:
+    description: Comma-separated source tables when ingest_scope is table (document only; objects below are explicit).
+    default: intpk,strpk,dtix
+  lakebase_project:
+    description: Shared Lakebase project id (preflight / operator notes; not embedded credentials).
+  lakebase_branch:
+    description: Lakebase branch.
+  lakebase_compute_endpoint:
+    description: Lakebase compute endpoint name.
+  lakebase_database:
+    description: Lakebase database name (same as lakebase_source_catalog for this seed).
+  lakebase_host:
+    description: Lakebase Postgres hostname (preflight).
+  lakebase_port:
+    description: Lakebase Postgres port (preflight).
+    default: "5432"
+  cursor_columns_by_table:
+    description: Documented mapping; DAB objects use cursor_columns dt.
+    default: "intpk:dt,strpk:dt,dtix:dt"
+  primary_keys_by_table:
+    description: Documented mapping; SCD tables use pk.
+    default: "intpk:pk,strpk:pk"
+  scd_type_by_table:
+    description: Documented mapping matching demo DDL.
+    default: "intpk:SCD_TYPE_1,strpk:SCD_TYPE_2,dtix:APPEND_ONLY"
+
+resources:
+  schemas:
+    dest_schema:
+      catalog_name: ${var.destination_catalog}
+      name: ${var.destination_schema}
+      comment: "Lakebase QBC destinations — SCD1/SCD2/APPEND_ONLY streaming tables."
+
+  pipelines:
+    lakebase_qbc:
+      name: ${var.whoami}_${var.nine_char_id}_qbc
+      continuous: false
+      ingestion_definition:
+        connection_name: ${var.lakebase_uc_connection}
+        objects:
+          - table:
+              source_catalog: ${var.lakebase_source_catalog}
+              source_schema: ${var.lakebase_source_schema}
+              source_table: intpk${var.table_suffix}
+              destination_catalog: ${var.destination_catalog}
+              destination_schema: ${var.destination_schema}
+              table_configuration:
+                primary_keys:
+                  - pk
+                query_based_connector_config:
+                  cursor_columns:
+                    - dt
+                scd_type: SCD_TYPE_1
+          - table:
+              source_catalog: ${var.lakebase_source_catalog}
+              source_schema: ${var.lakebase_source_schema}
+              source_table: strpk${var.table_suffix}
+              destination_catalog: ${var.destination_catalog}
+              destination_schema: ${var.destination_schema}
+              table_configuration:
+                primary_keys:
+                  - pk
+                query_based_connector_config:
+                  cursor_columns:
+                    - dt
+                scd_type: SCD_TYPE_2
+          - table:
+              source_catalog: ${var.lakebase_source_catalog}
+              source_schema: ${var.lakebase_source_schema}
+              source_table: dtix${var.table_suffix}
+              destination_catalog: ${var.destination_catalog}
+              destination_schema: ${var.destination_schema}
+              table_configuration:
+                query_based_connector_config:
+                  cursor_columns:
+                    - dt
+                scd_type: APPEND_ONLY
+
+  jobs:
+    lakebase_qbc_trigger:
+      name: ${var.whoami}_${var.nine_char_id}_qbc_trigger
+      schedule:
+        quartz_cron_expression: ${var.qbc_schedule}
+        timezone_id: UTC
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: run_qbc_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.lakebase_qbc.id}
+
+targets:
+  dev:
+    mode: development
+    default: true

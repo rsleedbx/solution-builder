@@ -34,6 +34,7 @@ Before writing any file, load all references in a single response. All reads in 
   - **Full demo** (any of `sdp`, `metric-views`, `ml-training-serving`, `knowledge-assistant`, `supervisor-agent`): `DEMO_SKILL_DIR/references/example-luxebeauty/README.md`
 - `DEMO_SKILL_DIR/references/platform_architecture.md` — if not already in context
 - Any capability blocks you need for product positioning (skip if obvious from common knowledge; dashboard/KA blocks are often worth reading)
+- **Lakebase + Lakeflow Connect QBC** — if the brief, architecture, or capabilities put Lakebase as the ingest source and QBC as the mover (or `lakebase` **and** `lakeflow-connect` on **buildable**), also read `DEMO_SKILL_DIR/references/blocks/patterns/lakebase-as-qbc-source.md`, `DEMO_SKILL_DIR/references/lakebase-qbc/knowledge.md`, and `DEMO_SKILL_DIR/references/lakebase-qbc/context-instructions.md` in this same turn. Other demos keep their own table names; do not force `intpk`/`strpk`/`dtix` unless this is the QBC seed demo.
 
 ## Write the two files (single batched turn)
 

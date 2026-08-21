@@ -30,7 +30,7 @@ Any "can you pull from Salesforce / Workday / SQL Server / GA4 / ServiceNow?" mo
 - Day 0 narrative: click-to-ingest -> data in UC -> pipeline auto-runs
 - Mention sources relevant to customer's industry (Salesforce for sales, Workday for HR, ServiceNow for IT)
 - In demo story, Lakeflow Connect brings raw data that later reveals the anomaly
-- **Implementation note**: For demos, generate synthetic data that "looks like" it came from these sources — don't connect to live systems
+- **Implementation note**: For typical SaaS talking-track demos, generate synthetic data that "looks like" it came from these sources — don't connect to live Salesforce/Workday. **Exception — Lakebase as PostgreSQL QBC source:** when the user asks for Lakebase as the QBC source (pattern `lakebase-as-qbc-source`), **do connect**: native PostgreSQL password role in a UC `POSTGRESQL` connection, one cursor column, no gateway. OAuth tokens used as Lakebase app passwords are **not** valid for QBC. Read `DEMO_SKILL_DIR/references/lakebase-qbc/` before writing `01-lakeflow.md`.
 
 ## How It Works
 
@@ -45,7 +45,7 @@ Any "can you pull from Salesforce / Workday / SQL Server / GA4 / ServiceNow?" mo
 **SaaS (GA):** Salesforce, Workday, SQL Server
 **SaaS (Preview):** ServiceNow, SharePoint, Google Analytics, NetSuite, Dynamics 365, Google Ads
 
-**Databases:** MySQL, PostgreSQL, SQL Server (with CDC support)
+**Databases:** MySQL, PostgreSQL, SQL Server (CDC via gateway, or **query-based** with a cursor and no gateway). **Lakebase Autoscaling** is PostgreSQL-compatible: use QBC + native password, not Lakebase OAuth, and not CDC slots/publications unless the user explicitly switches to CDC.
 
 **Standard Connectors:** Cloud object storage (S3, ADLS, GCS), message buses (Kafka, Kinesis, Pub/Sub, EventHub, Pulsar)
 

@@ -261,6 +261,8 @@ First, assess the user's input — how much is already decided?
 
 **Detailed** (full PRD with protagonist, catalyst, narrative arc already defined): the user has done the thinking. Skip ideation — go straight to stage 1, making sure you have the right capabilities in mind.
 
+**Lakebase as Lakeflow Connect QBC source.** If the request (or architecture) names Lakebase PostgreSQL as the **ingest source** and Lakeflow Connect **query-based** connectors as the mover — including "Lakebase as PG for QBC" — browse pattern `DEMO_SKILL_DIR/references/blocks/patterns/lakebase-as-qbc-source.md` and **must-read** `DEMO_SKILL_DIR/references/lakebase-qbc/knowledge.md` plus `context-instructions.md` before Stage 1. Do not fake the ingest as Salesforce-shaped Delta. Do not add a CDC gateway. Keep `lakeflow-connect` talking-track-only for ordinary demos; put it on **buildable** only for this ingest path.
+
 ## Stage 1 — Design Story
 
 **Read `DEMO_SKILL_DIR/stages/01-design-story.md` now** and follow it. Outputs: `resources.json`, `README.md` at the project root (don't create the architecture file unless asked for it).

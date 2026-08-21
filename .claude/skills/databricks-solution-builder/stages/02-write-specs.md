@@ -56,6 +56,9 @@ In doubt: pick a reasonable value, write it, move on. Build agent fine-tunes.
 ## The one dependency rule
 
 `01-lakeflow.md` defines the data sources for the story (table/column/ID names). Every other spec consumes those names, so 01 is written first. Your job is to WRITE all the specification files respecting the story and capabilities selected.
+
+**Lakebase as QBC source:** if `resources.json` has both `lakebase` and `lakeflow-connect` on **buildable**, or the story is Lakebase Postgres → Lakeflow Connect QBC, **re-read** `DEMO_SKILL_DIR/references/lakebase-qbc/knowledge.md` and `context-instructions.md` **before** writing `01-lakeflow.md`. Spec native-password role + UC POSTGRESQL connection (never OAuth), one cursor per table (`query_based_connector_config.cursor_columns`), SCD/APPEND_ONLY rules, and **exclude** gateway/slot/publication/staging Volume/`continuous: true`. Schema vs table `ingest_scope` and named deployment variables from that package. Industry tables keep story names; `intpk`/`strpk`/`dtix` are only for the gallery seed.
+
 Important: 
 - if SDP capability is selected, describe the table creation using a SDP typically bronze/silver/glod
 - if SDP is NOT selected, then DO NOT run sdp / mention the sdp in the lakeflow skill, instead instruct to run a few simple, interactive SQL queries to quikcly create the tables required for the downstream resources.
