@@ -1,0 +1,7 @@
+{
+  "id": "lakebase-as-qbc-source",
+  "name": "Lakebase as Lakeflow Connect QBC source",
+  "customer": "",
+  "industry": "Manufacturing",
+  "narrative": "Lakebase Autoscaling Postgres is the operational source. A dedicated native-password role feeds a Unity Catalog PostgreSQL connection. Lakeflow Connect query-based connectors (QBC) land three SCD-shaped tables — integer PK latest-state, UUID PK history, and append-only events — into governed Delta. No CDC gateway, no OAuth in the QBC connection, one cursor column (dt)."
+}

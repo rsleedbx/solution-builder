@@ -9,13 +9,14 @@ genie_code_workshop: false
 
 # Lakebase
 
-Databricks-managed PostgreSQL for OLTP workloads. Relational database for operational app state — user sessions, case management, action logs, configuration — complementing the analytical lakehouse. Synced tables enable bidirectional data flow between Lakebase and Delta.
+Databricks-managed PostgreSQL for OLTP workloads. Relational database for operational app state — user sessions, case management, action logs, configuration — complementing the analytical lakehouse. Synced tables enable bidirectional data flow between Lakebase and Delta. Lakebase can also be the **PostgreSQL source for Lakeflow Connect query-based connectors (QBC)** — see pattern `lakebase-as-qbc-source` and `DEMO_SKILL_DIR/references/lakebase-qbc/`.
 
 ## When to Use
 
 - When a Databricks App needs to read/write operational state (case status, user actions, investigation notes, approval workflows).
 - When the narrative requires "closing the loop" — hero persona investigates and takes action, action is recorded.
 - When demonstrating reverse ETL: Gold table insights pushed to an operational system.
+- When the user wants **Lakebase Postgres ingested into Unity Catalog via Lakeflow Connect QBC** (native password role + UC POSTGRESQL connection — not OAuth). Registering a Lakebase catalog in UC is read-only query access; it does not replace the QBC connection.
 - NOT needed for pure analytics demos — if the demo stops at "here is what we found," Lakebase adds no value.
 
 ## Key Decisions
